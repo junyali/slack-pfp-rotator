@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from pathlib import Path
 from io import BytesIO
 from PIL import Image
+from slack_sdk import WebClient
+from slack_sdk.errors import SlackApiError
 
 load_dotenv()
 
@@ -61,8 +63,35 @@ def transform_image(image_path, target_size=512):
 
         return img_bytes
 
+def update_slack_profile_picture(token, image_bytes):
+    client = WebClient(token=token)
+
+    try:
+        response = client.users_setPhoto(
+            image=image_bytes
+        )
+        logger.info("Success!")
+        return response
+    except SlackApiError as e:
+        logger.error(e)
+        raise
+
+def rotate_pfp():
+    try:
+        image_path = get_random_image(IMAGES_FOLDER)
+        logger.info(f"Selected: {image_path.name}")
+
+        image_bytes = transform_image(image_path, TARGET_SIZE)
+        size_kb = len(image_bytes) / 1024
+        logger.info(f"Processed image: {size_kb:.1f}KB")
+
+        update_slack_profile_picture(SLACK_USER_TOKEN, image_bytes)
+
+    except Exception as e:
+        logger.error(e)
+
 def main():
-    pass
+    rotate_pfp()
 
 if __name__ == "__main__":
     main()
