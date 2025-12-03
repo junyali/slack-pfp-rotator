@@ -17,12 +17,14 @@ logging.basicConfig(
     format="{asctime} - {levelname} - {message}",
     style = "{",
     datefmt = "%Y-%m-%d %H:%M",
-    filename="latest.log",
-    encoding="utf-8",
-    filemode="a",
+    level=logging.INFO
 )
 
 logger = logging.getLogger(__name__)
+
+file_handler = logging.FileHandler("latest.log", encoding="utf-8", mode="a")
+file_handler.setFormatter(logging.Formatter("{asctime} - {levelname} - {message}", style="{", datefmt="%Y-%m-%d %H:%M"))
+logger.addHandler(file_handler)
 
 IMAGES_FOLDER = "./images"
 ROTATION_INTERVAL_HOURS = 6
