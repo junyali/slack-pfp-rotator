@@ -1,11 +1,23 @@
 import os
 import random
+import logging
 from dotenv import load_dotenv
 from pathlib import Path
 from io import BytesIO
 from PIL import Image
 
 load_dotenv()
+
+logging.basicConfig(
+    format="{asctime} - {levelname} - {message}",
+    style = "{",
+    datefmt = "%Y-%m-%d %H:%M",
+    filename="latest.log",
+    encoding="utf-8",
+    filemode="a",
+)
+
+logger = logging.getLogger(__name__)
 
 IMAGES_FOLDER = "./images"
 ROTATION_INTERVAL_HOURS = 6
