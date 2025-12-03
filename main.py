@@ -27,7 +27,7 @@ file_handler.setFormatter(logging.Formatter("{asctime} - {levelname} - {message}
 logger.addHandler(file_handler)
 
 IMAGES_FOLDER = "./images"
-ROTATION_INTERVAL_HOURS = 6
+ROTATION_INTERVAL_HOURS = 1
 TARGET_SIZE = 512
 MAX_FILE_SIZE_MB = 1
 SLACK_USER_TOKEN = os.environ["SLACK_USER_TOKEN"]
