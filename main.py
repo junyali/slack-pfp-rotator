@@ -2,6 +2,8 @@ import os
 import random
 from dotenv import load_dotenv
 from pathlib import Path
+from io import BytesIO
+from PIL import Image
 
 load_dotenv()
 
@@ -24,6 +26,28 @@ def get_random_image(folder_path):
         raise FileNotFoundError(f"No supported images found in {folder_path}")
 
     return random.choice(images)
+
+def transform_image(image_path, target_size=512):
+    with Image.open(image_path) as img:
+        if img.mode != "RGB":
+            img = img.convert("RGB")
+
+        width, height = img.size
+
+        if width > height:
+            left = (width - height) // 2
+            img = img.crop((left, 0, left + height, height))
+        elif height > width:
+            top = (height - width) // 2
+            img = img.crop((0, top, width, top + width))
+
+        img = img.resize((target_size, target_size), Image.Resampling.LANCZOS)
+
+        output = BytesIO()
+        img.save(output, format="JPEG", quality=100)
+        img_bytes = output.getvalue()
+
+        return img_bytes
 
 def main():
     pass
