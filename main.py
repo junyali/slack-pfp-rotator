@@ -1,12 +1,15 @@
 import os
 import random
 import logging
+import schedule
+import time
 from dotenv import load_dotenv
 from pathlib import Path
 from io import BytesIO
 from PIL import Image
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
+from datetime import datetime, timedelta
 
 load_dotenv()
 
@@ -90,8 +93,20 @@ def rotate_pfp():
     except Exception as e:
         logger.error(e)
 
+    next_run = datetime.now() + timedelta(hours=ROTATION_INTERVAL_HOURS)
+    logger.info(f"Next rotation scheduled at {next_run.strftime("%Y-%m-%d %H:%M")}")
+
 def main():
     rotate_pfp()
+
+    schedule.every(ROTATION_INTERVAL_HOURS).hours.do(rotate_pfp)
+
+    try:
+        while True:
+            schedule.run_pending()
+            time.sleep(6)
+    except KeyboardInterrupt:
+        pass
 
 if __name__ == "__main__":
     main()
